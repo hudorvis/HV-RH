@@ -1,0 +1,9 @@
+# Bench progression
+
+1. Disconnect motors/lenses; verify exact boards, power and hardware disable defaults. Flash the matching development images by USB. CTRL-TS is an RS485 diagnostic endpoint with no rendered screen.
+2. Connect CTRL and RH to a switch on the configured /16 subnet. Check serial `version`, `show`, `peers`. Peer Online requires challenge/reply; a stored IP or link LED alone is insufficient. Verify 500 ms heartbeats, Offline after approximately two seconds, and reconnection after cable removal/reboot. Duplicate roles should latch conflict.
+3. Connect only CTRL and CTRL-TS RS485, correct reference and end termination. Verify HMI reply-based status and approximately 500 ms timeout. Do not connect RH's separate driver bus here.
+4. With hardware disable active and no motor attached, configure each driver individually for unique addresses 1/2/3 and 19200 8N1 using the manufacturer's tool. Verify the exact register map before interpreting the read-only polls. Do not assume an RS485 reply means safe to move.
+5. Test SRVR with `--once --no-auto`. Confirm identity/version on both nodes. On a bench, test a deliberately different trusted package version, correct key upload, reboot and version confirmation; wrong role/key/hash and interrupted upload must not replace the running image. Test power loss recovery using USB access. This has not been performed on hardware here.
+6. Before live motion, finalize input and E-Stop terminal assignments, independent disable/watchdog path, current scaling/boost, encoder requirements and mechanical brake behaviour. Integrate the command path in a later revision and verify stale input, Ethernet loss, RS485 loss, RH reset, driver fault and reconnect without auto-rearm.
+7. Implement native display rendering and a recoverable CTRL-TS RS485 update relay in subsequent revisions. Maintain working network/diagnostic tests while adding each feature.
