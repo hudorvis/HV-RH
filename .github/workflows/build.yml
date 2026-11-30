@@ -1,4 +1,5 @@
 name: HV RH
+run-name: HV RH v26.12.01.01
 on:
   push:
   pull_request:
@@ -31,10 +32,11 @@ jobs:
       - name: Compile CTRL, RH and CTRL-TS
         run: bash scripts/build.sh
       - name: Package source and firmware
+        id: package
         run: python3 scripts/package_ci.py
       - uses: actions/upload-artifact@v4
         with:
-          name: HV-RH-${{ github.run_number }}-${{ github.sha }}
+          name: ${{ steps.package.outputs.version }}
           path: release/*.zip
           if-no-files-found: error
           retention-days: 30
