@@ -2,14 +2,9 @@
 name: HV RH SRVR
 run-name: HV RH v26.12.01.04 - SRVR
 on:
-  push:
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
-concurrency:
-  group: srvr-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   native:
     strategy:
@@ -17,21 +12,25 @@ jobs:
       matrix:
         include:
           - runner: macos-15-intel
-            platform: Intel Mac
+            platform: macOS Intel
             qtarch: clang_64
             cpu: x86_64
           - runner: macos-15
-            platform: Arm Mac
+            platform: macOS Apple Silicon
             qtarch: clang_64
             cpu: arm64
           - runner: windows-2022
-            platform: Windows
+            platform: Windows x64
             qtarch: win64_msvc2022_64
             cpu: x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: HV RH v26.12.01.04 - Firmware
+          path: firmware-bundle
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
@@ -52,27 +51,33 @@ jobs:
         run: |
           cmake --build native-build --parallel 3
           ctest --test-dir native-build --output-on-failure
-      - name: Package Mac DMG
+      - name: Package Mac application ZIP
         if: runner.os == 'macOS'
         shell: bash
         run: |
           mkdir -p release staging
           cp -R "native-build/HV RH SRVR.app" staging/
           macdeployqt "staging/HV RH SRVR.app"
-          cp docs/SRVR-NATIVE.md staging/README.txt
-          curl -fL https://www.gnu.org/licenses/lgpl-3.0.txt -o staging/Qt-LGPL-3.0.txt
-          cp docs/QT-NOTICES.md staging/
-          ln -s /Applications staging/Applications
+          mkdir -p "staging/HV RH SRVR.app/Contents/Resources/firmware_bundle"
+          cp -R firmware-bundle/. "staging/HV RH SRVR.app/Contents/Resources/firmware_bundle/"
+          cp docs/SRVR-NATIVE.md "staging/HV RH SRVR.app/Contents/Resources/README.txt"
+          curl -fL https://www.gnu.org/licenses/lgpl-3.0.txt -o "staging/HV RH SRVR.app/Contents/Resources/Qt-LGPL-3.0.txt"
+          cp docs/QT-NOTICES.md "staging/HV RH SRVR.app/Contents/Resources/"
           lipo -verify_arch "${{ matrix.cpu }}" "staging/HV RH SRVR.app/Contents/MacOS/HV RH SRVR"
           codesign --force --deep --sign - "staging/HV RH SRVR.app"
           "staging/HV RH SRVR.app/Contents/MacOS/HV RH SRVR" --smoke-test
-          hdiutil create -volname "HV RH SRVR" -srcfolder staging -ov -format UDZO "release/HV RH v26.12.01.04 - SRVR - ${{ matrix.platform }}.dmg"
+          ditto -c -k --keepParent "staging/HV RH SRVR.app" "release/HV RH SRVR v26.12.01.04 ${{ matrix.platform }}.zip"
+          mkdir -p roundtrip
+          ditto -x -k "release/HV RH SRVR v26.12.01.04 ${{ matrix.platform }}.zip" roundtrip
+          codesign --verify --deep --strict "roundtrip/HV RH SRVR.app"
+          "roundtrip/HV RH SRVR.app/Contents/MacOS/HV RH SRVR" --smoke-test
       - name: Package Windows application
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force staging,release
           Copy-Item "native-build/HV RH SRVR.exe" staging/
+          Copy-Item firmware-bundle staging/firmware_bundle -Recurse
           windeployqt --release --no-translations --no-compiler-runtime "staging/HV RH SRVR.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Invoke-WebRequest https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile staging/vc_redist.x64.exe
@@ -81,13 +86,13 @@ jobs:
           Copy-Item docs/QT-NOTICES.md staging/
           $process = Start-Process "staging/HV RH SRVR.exe" -ArgumentList "--smoke-test" -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "Packaged app smoke test failed" }
-          Compress-Archive -Path staging/* -DestinationPath "release/HV RH v26.12.01.04 - SRVR - Windows.zip"
+          Compress-Archive -Path staging/* -DestinationPath "release/HV RH SRVR v26.12.01.04 Windows x64.zip"
       - name: Include complete application source
         shell: bash
         run: git archive --format=zip --output="release/HV RH v26.12.01.04 - SRVR - Source.zip" HEAD server/native .github/workflows/srvr.yml docs/SRVR-NATIVE.md docs/QT-NOTICES.md
       - uses: actions/upload-artifact@v4
         with:
           name: HV RH v26.12.01.04 - SRVR - ${{ matrix.platform }}
-          path: release/*
+          path: release/HV RH SRVR*.zip
           if-no-files-found: error
           retention-days: 90

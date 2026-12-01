@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 namespace hvrh {
-constexpr char VERSION[] = "HV RH v26.12.01.01";
+constexpr char VERSION[] = "HV RH v26.12.01.04";
 constexpr uint16_t PORT = 5000;
 constexpr uint32_t HEARTBEAT_MS = 500, OFFLINE_MS = 2000, DISCOVERY_MS = 2000;
 constexpr size_t HEADER = 32, MAX_PAYLOAD = 96, MAX_PACKET = HEADER + MAX_PAYLOAD + 4;

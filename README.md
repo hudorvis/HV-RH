@@ -1,4 +1,4 @@
-# HV RH v26.12.01.01
+# HV RH v26.12.01.04
 
 First compiled EdgeBox motor-framework and firmware-updater development release. This is an incremental bench release; motor outputs remain inhibited.
 
@@ -28,7 +28,7 @@ The build generates `dist/firmware_set.json` and per-node binaries. First instal
 
 ## Run HV RH SRVR
 
-Download Intel Mac DMG, Arm Mac DMG or Windows ZIP from the **HV RH SRVR** Actions workflow. No Python installation is needed for SRVR. See [native application instructions](docs/SRVR-NATIVE.md). Native SRVR version: HV RH v26.12.01.04; firmware version remains independently reported.
+Download Intel Mac ZIP, Arm Mac ZIP or Windows ZIP from the **HV RH SRVR** Actions workflow. No Python installation is needed for SRVR. See [native application instructions](docs/SRVR-NATIVE.md). Native SRVR version: HV RH v26.12.01.04; firmware version remains independently reported.
 
 Public automated builds contain **no pairing key** and disable OTA upload. No existing private binary, key file or old ZIP is committed. Do not upload secret-bearing firmware artifacts to this public repository: even a GitHub Actions secret becomes extractable when compiled into a publicly downloadable binary. Private commissioned OTA builds require a restricted build/distribution channel. Existing paired devices are not replaced automatically by CI.
 

@@ -94,6 +94,12 @@ public:
   layout->addWidget(new QLabel("CTRL-TS: RS485 update relay pending. Public unpaired firmware cannot accept OTA."));
   start=new QPushButton("Start updater");layout->addWidget(start);connect(start,&QPushButton::clicked,this,[this](){setRunning(!running);});
   log=new QPlainTextEdit;log->setReadOnly(true);log->setMaximumBlockCount(500);layout->addWidget(log);
+  QString bundled=QCoreApplication::applicationDirPath();
+#ifdef Q_OS_MACOS
+  bundled+="/../Resources";
+#endif
+  bundled+="/firmware_bundle/firmware_set.json";
+  if(QFileInfo::exists(bundled)){try{images=loadPackage(bundled);manifest=bundled;choose->setText("Bundled firmware - "+images.first().version);event("Package","Matching bundled firmware validated");}catch(...){event("Package","Bundled firmware invalid; choose a valid manifest");}}
   connect(&timer,&QTimer::timeout,this,[this](){for(auto role:images.keys())poll(role);});
   setStyleSheet("QWidget{background:#0f1316;color:#aeb4b1;font-size:13px;}QLineEdit,QPlainTextEdit{background:#171c20;border:1px solid #4a4f52;padding:7px;}QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #293136,stop:1 #171c20);border:1px solid #4a4f52;padding:9px;border-radius:5px;}QPushButton:disabled{color:#555;}");
  }

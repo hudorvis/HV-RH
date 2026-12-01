@@ -1,5 +1,5 @@
-name: HV RH
-run-name: HV RH v26.12.01.01
+name: HV RH Complete Build
+run-name: HV RH v26.12.01.04
 on:
   push:
   pull_request:
@@ -40,3 +40,49 @@ jobs:
           path: release/*.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload firmware authority bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: HV RH v26.12.01.04 - Firmware
+          path: |
+            dist/firmware_set.json
+            dist/CTRL/*.bin
+            dist/RH/*.bin
+            dist/CTRL_TS/*.bin
+          if-no-files-found: error
+  applications:
+    needs: build
+    uses: ./.github/workflows/srvr.yml
+  complete:
+    needs: [build, applications]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: HV RH v26.12.01.04 - Firmware
+          path: COMPLETE_RELEASE/FIRMWARE
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: HV RH v26.12.01.04 - SRVR - *
+          merge-multiple: true
+          path: COMPLETE_RELEASE/SRVR
+      - name: Add complete source and checksums
+        run: |
+          mkdir -p COMPLETE_RELEASE/SOURCE
+          git archive --format=zip --output="COMPLETE_RELEASE/SOURCE/HV RH v26.12.01.04 Source.zip" HEAD
+          printf '%s\n' "$GITHUB_SHA" > COMPLETE_RELEASE/COMMIT.txt
+          cp docs/SRVR-NATIVE.md COMPLETE_RELEASE/README_FIRST.txt
+          cd COMPLETE_RELEASE
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          cd ..
+          zip -qr "HV RH v26.12.01.04 Complete Release.zip" COMPLETE_RELEASE
+          sha256sum "HV RH v26.12.01.04 Complete Release.zip" > "HV RH v26.12.01.04 Complete Release.zip.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HV RH v26.12.01.04 Complete Release
+          path: |
+            HV RH v26.12.01.04 Complete Release.zip
+            HV RH v26.12.01.04 Complete Release.zip.sha256
+          if-no-files-found: error
