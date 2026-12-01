@@ -13,6 +13,9 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      ARDUINO_DIRECTORIES_DATA: ${{ runner.temp }}/hvrh-arduino-data
+      ARDUINO_DIRECTORIES_DOWNLOADS: ${{ runner.temp }}/hvrh-arduino-downloads
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,11 +26,18 @@ jobs:
       - uses: arduino/setup-arduino-cli@v2
         with:
           version: '1.6.0'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.ARDUINO_DIRECTORIES_DOWNLOADS }}/packages
+          key: hvrh-esp32-3.3.8-linux-x64-archives-v1
+      - name: Test archive staging
+        run: python3 -m unittest discover -s scripts -p test_stage_esp32_archives.py
       - name: Install approved ESP32 core
         run: |
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
+          python3 scripts/stage_esp32_archives.py 3.3.8 --data-dir "$ARDUINO_DIRECTORIES_DATA" --downloads-dir "$ARDUINO_DIRECTORIES_DOWNLOADS"
           arduino-cli core install esp32:esp32@3.3.8
       - name: Compile CTRL, RH and CTRL-TS
         run: bash scripts/build.sh

@@ -63,7 +63,7 @@ jobs:
           cp docs/SRVR-NATIVE.md "staging/HV RH SRVR.app/Contents/Resources/README.txt"
           curl -fL https://www.gnu.org/licenses/lgpl-3.0.txt -o "staging/HV RH SRVR.app/Contents/Resources/Qt-LGPL-3.0.txt"
           cp docs/QT-NOTICES.md "staging/HV RH SRVR.app/Contents/Resources/"
-          lipo -verify_arch "${{ matrix.cpu }}" "staging/HV RH SRVR.app/Contents/MacOS/HV RH SRVR"
+          lipo "staging/HV RH SRVR.app/Contents/MacOS/HV RH SRVR" -verify_arch "${{ matrix.cpu }}"
           codesign --force --deep --sign - "staging/HV RH SRVR.app"
           "staging/HV RH SRVR.app/Contents/MacOS/HV RH SRVR" --smoke-test
           ditto -c -k --keepParent "staging/HV RH SRVR.app" "release/HV RH SRVR v26.12.01.04 ${{ matrix.platform }}.zip"
