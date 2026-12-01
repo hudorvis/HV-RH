@@ -13,11 +13,12 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    env:
-      ARDUINO_DIRECTORIES_DATA: ${{ runner.temp }}/hvrh-arduino-data
-      ARDUINO_DIRECTORIES_DOWNLOADS: ${{ runner.temp }}/hvrh-arduino-downloads
     steps:
       - uses: actions/checkout@v4
+      - name: Configure Arduino directories
+        run: |
+          echo "ARDUINO_DIRECTORIES_DATA=$RUNNER_TEMP/hvrh-arduino-data" >> "$GITHUB_ENV"
+          echo "ARDUINO_DIRECTORIES_DOWNLOADS=$RUNNER_TEMP/hvrh-arduino-downloads" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
