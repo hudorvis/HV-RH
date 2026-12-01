@@ -7,7 +7,7 @@ First compiled EdgeBox motor-framework and firmware-updater development release.
 - CTRL and RH: EdgeBox ESP-100 Ethernet framework, static IPv4 configuration, UDP 5000 discovery, challenge/reply heartbeat, genuine reply-based peer status, duplicate-role conflict detection, bounded logging, CRC-protected persistent network settings.
 - CTRL-TS: Waveshare 5B RS485 diagnostic endpoint. Display-independent link only; the HTML design is not native touchscreen firmware.
 - RH: read-only Modbus status polling at 19200 8N1, addresses 1/2/3. No motor enable or demand writes. Separate tested safety/ramping/deadband/direction core and quarantined Electromen command encoder for later integration.
-- HV RH SRVR: lightweight Python desktop/CLI application, automatic firmware-version mismatch updates for CTRL/RH, image digest and board/role checks, pairing key, reboot/version confirmation. Nodes run independently of SRVR.
+- HV RH SRVR: native C++/Qt desktop application, automatic firmware-version mismatch updates for CTRL/RH, image digest and board/role checks, pairing key, reboot/version confirmation. Nodes run independently of SRVR.
 - Updated HTML design: Slow/Fast/Canon use the same standard font and light-grey colour as the tabs, at a smaller size. Existing confirmation behaviour and layout retained.
 
 ## Build
@@ -28,13 +28,7 @@ The build generates `dist/firmware_set.json` and per-node binaries. First instal
 
 ## Run HV RH SRVR
 
-```sh
-python3 server/hv_rh_srvr.py --gui
-python3 server/hv_rh_srvr.py --once --no-auto
-python3 server/hv_rh_srvr.py --ctrl 172.20.1.101 --rh 172.20.1.102
-```
-
-GUI requires Python's Tkinter; CLI uses the standard library only. No standalone macOS/Windows executable is included. GUI/CLI poll configured node addresses every three seconds. UDP discovery belongs to the nodes; SRVR does not yet discover arbitrary changed IPs. Automatic mode treats the selected package as firmware authority: **any different version**, including a newer node version, is replaced by that package. Use `--no-auto` for monitoring only.
+Download Intel Mac DMG, Arm Mac DMG or Windows ZIP from the **HV RH SRVR** Actions workflow. No Python installation is needed for SRVR. See [native application instructions](docs/SRVR-NATIVE.md). Native SRVR version: HV RH v26.12.01.04; firmware version remains independently reported.
 
 Public automated builds contain **no pairing key** and disable OTA upload. No existing private binary, key file or old ZIP is committed. Do not upload secret-bearing firmware artifacts to this public repository: even a GitHub Actions secret becomes extractable when compiled into a publicly downloadable binary. Private commissioned OTA builds require a restricted build/distribution channel. Existing paired devices are not replaced automatically by CI.
 
