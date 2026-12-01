@@ -1,0 +1,2 @@
+#pragma once
+#define HV_RH_REVISION "@HV_RH_REVISION@"

@@ -1,0 +1,8 @@
+HV RH v26.12.01.05
+Local host checks: ASan/UBSan protocol and motion regressions; release-layout
+checks; 8 Python archive/packaging tests passed. Test download messages are
+mocked fixtures, not external download failures.
+Native firmware and three-platform application results: authoritative GitHub
+Complete Build run. Complete Release is only published on success and contains
+BUILD.json with validated platforms, firmware agreement and source provenance.
+Physical hardware tests: not performed. See versioned audit/bench checklist.
